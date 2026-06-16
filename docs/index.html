@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nebius Token Factory Chat</title>
+    <meta
+      name="description"
+      content="A Streamlit chat and image-generation studio for Nebius Token Factory models."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b1020;
+        --panel: #111827;
+        --panel-2: #172033;
+        --text: #f8fafc;
+        --muted: #b6c3d6;
+        --cyan: #38bdf8;
+        --green: #22c55e;
+        --amber: #f59e0b;
+        --rose: #fb7185;
+        --line: rgba(148, 163, 184, 0.24);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 20% 5%, rgba(56, 189, 248, 0.26), transparent 28%),
+          radial-gradient(circle at 88% 16%, rgba(34, 197, 94, 0.18), transparent 26%),
+          linear-gradient(145deg, #08111f 0%, #101827 48%, #0d1117 100%);
+        color: var(--text);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .shell {
+        width: min(1160px, calc(100% - 32px));
+        margin: 0 auto;
+      }
+
+      header {
+        min-height: 92vh;
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+        letter-spacing: 0;
+      }
+
+      .mark {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(56, 189, 248, 0.42);
+        border-radius: 8px;
+        background: linear-gradient(145deg, rgba(56, 189, 248, 0.22), rgba(34, 197, 94, 0.12));
+        color: #e0f2fe;
+        font-weight: 900;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 12px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--text);
+        background: rgba(15, 23, 42, 0.52);
+      }
+
+      .button.primary {
+        border-color: rgba(56, 189, 248, 0.6);
+        background: #0284c7;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(360px, 1.1fr);
+        gap: 42px;
+        align-items: center;
+        padding: 28px 0 72px;
+      }
+
+      .eyebrow {
+        color: #bae6fd;
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin: 0 0 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2.6rem, 7vw, 5.9rem);
+        line-height: 0.93;
+        letter-spacing: 0;
+      }
+
+      .hero p {
+        color: var(--muted);
+        font-size: 1.12rem;
+        line-height: 1.7;
+        max-width: 620px;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+      }
+
+      .preview {
+        border: 1px solid rgba(148, 163, 184, 0.26);
+        border-radius: 8px;
+        background: rgba(15, 23, 42, 0.8);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+        overflow: hidden;
+      }
+
+      .preview-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(17, 24, 39, 0.85);
+      }
+
+      .dots {
+        display: flex;
+        gap: 7px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--rose);
+      }
+
+      .dot:nth-child(2) {
+        background: var(--amber);
+      }
+
+      .dot:nth-child(3) {
+        background: var(--green);
+      }
+
+      .preview-body {
+        display: grid;
+        grid-template-columns: 190px 1fr;
+        min-height: 520px;
+      }
+
+      .sidebar {
+        border-right: 1px solid var(--line);
+        padding: 16px;
+        background: rgba(2, 6, 23, 0.34);
+      }
+
+      .field {
+        height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #111827;
+        margin: 10px 0 16px;
+      }
+
+      .slider {
+        height: 8px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--cyan) 0 62%, #334155 62%);
+        margin: 12px 0 22px;
+      }
+
+      .workspace {
+        padding: 18px;
+        display: grid;
+        gap: 16px;
+        align-content: start;
+      }
+
+      .message {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px;
+        background: rgba(30, 41, 59, 0.65);
+      }
+
+      .message.user {
+        background: rgba(2, 132, 199, 0.2);
+      }
+
+      .thinking {
+        border-left: 3px solid var(--amber);
+        padding-left: 12px;
+        color: #fde68a;
+        font-size: 0.88rem;
+      }
+
+      .image-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .image-card {
+        aspect-ratio: 1;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background:
+          linear-gradient(135deg, rgba(56, 189, 248, 0.35), transparent),
+          linear-gradient(45deg, rgba(34, 197, 94, 0.2), rgba(251, 113, 133, 0.18));
+      }
+
+      section {
+        padding: 68px 0;
+        border-top: 1px solid rgba(148, 163, 184, 0.18);
+      }
+
+      h2 {
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        margin: 0 0 14px;
+        letter-spacing: 0;
+      }
+
+      .section-lead {
+        color: var(--muted);
+        max-width: 720px;
+        line-height: 1.7;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: 28px;
+      }
+
+      .feature {
+        min-height: 190px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(15, 23, 42, 0.7);
+        padding: 20px;
+      }
+
+      .feature strong {
+        display: block;
+        font-size: 1.08rem;
+        margin-bottom: 10px;
+      }
+
+      .feature p,
+      li {
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .code {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #0f172a;
+        padding: 18px;
+        overflow: auto;
+        color: #dbeafe;
+      }
+
+      footer {
+        padding: 34px 0 48px;
+        color: var(--muted);
+      }
+
+      @media (max-width: 900px) {
+        .hero,
+        .preview-body,
+        .grid {
+          grid-template-columns: 1fr;
+        }
+
+        .preview-body {
+          min-height: 0;
+        }
+
+        .sidebar {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .nav-links {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="shell">
+      <nav>
+        <div class="brand">
+          <div class="mark">N</div>
+          <span>Nebius Token Factory Chat</span>
+        </div>
+        <div class="nav-links">
+          <a class="button" href="#features">Features</a>
+          <a class="button" href="#setup">Setup</a>
+          <a class="button primary" href="https://github.com/tirth1263/nebius-chat">GitHub</a>
+        </div>
+      </nav>
+      <div class="hero">
+        <div>
+          <p class="eyebrow">Streamlit chat studio for Nebius Token Factory</p>
+          <h1>Nebius Token Factory Chat</h1>
+          <p>
+            Chat with advanced language models, generate images, inspect model reasoning, tune
+            parameters, export sessions, and track usage from one clean Streamlit interface.
+          </p>
+          <div class="cta-row">
+            <a class="button primary" href="https://github.com/tirth1263/nebius-chat">View repository</a>
+            <a class="button" href="#setup">Run the app</a>
+          </div>
+        </div>
+        <div class="preview" aria-label="Application interface preview">
+          <div class="preview-bar">
+            <span>Nebius Studio</span>
+            <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          </div>
+          <div class="preview-body">
+            <aside class="sidebar">
+              <strong>Control Center</strong>
+              <div class="field"></div>
+              <small>Model</small>
+              <div class="field"></div>
+              <small>Temperature</small>
+              <div class="slider"></div>
+              <small>Top-p</small>
+              <div class="slider"></div>
+            </aside>
+            <main class="workspace">
+              <div class="message user">Compare DeepSeek-R1 and Qwen3 for technical brainstorming.</div>
+              <div class="message">
+                <div class="thinking">Reasoning view is captured when the model provides thinking metadata.</div>
+                <p>
+                  DeepSeek-R1 is useful for reasoning-heavy tasks. Qwen3-235B-A22B is a strong
+                  multilingual option for broad assistant workflows.
+                </p>
+              </div>
+              <div class="image-strip">
+                <div class="image-card"></div>
+                <div class="image-card"></div>
+                <div class="image-card"></div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="features">
+      <div class="shell">
+        <h2>Built for chat, images, and observability</h2>
+        <p class="section-lead">
+          The project combines model selection, prompt control, generation parameters, image
+          settings, LoRA payload support, export tools, and token analytics in a single app.
+        </p>
+        <div class="grid">
+          <div class="feature">
+            <strong>Multi-model chat</strong>
+            <p>Use DeepSeek-R1-0528, Qwen3-235B-A22B, or a custom Nebius-compatible model ID.</p>
+          </div>
+          <div class="feature">
+            <strong>Image generation</strong>
+            <p>Create PNG, JPG, JPEG, or WebP images with Flux Schnell, Flux Dev, SDXL, or custom models.</p>
+          </div>
+          <div class="feature">
+            <strong>Usage analytics</strong>
+            <p>Track prompt tokens, completion tokens, total tokens, conversations, and model-level totals.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="shell">
+        <h2>Setup</h2>
+        <p class="section-lead">Clone the repository, install dependencies, add your API key, and run Streamlit.</p>
+        <pre class="code"><code>git clone https://github.com/tirth1263/nebius-chat.git
+cd nebius-chat
+
+pip install -r requirements.txt
+copy .env.example .env
+
+streamlit run app.py</code></pre>
+      </div>
+    </section>
+
+    <section>
+      <div class="shell">
+        <h2>API integration</h2>
+        <pre class="code"><code>POST https://api.tokenfactory.nebius.com/v1/chat/completions
+POST https://api.tokenfactory.nebius.com/v1/images/generations</code></pre>
+      </div>
+    </section>
+
+    <footer class="shell">
+      <span>Published project page for the public GitHub repository.</span>
+    </footer>
+  </body>
+</html>

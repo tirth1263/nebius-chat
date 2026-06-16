@@ -1,0 +1,15 @@
+[project]
+name = "nebius-chat"
+version = "1.0.0"
+description = "Streamlit chat and image generation interface for Nebius Token Factory models."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.37.0",
+    "requests>=2.32.0",
+    "python-dotenv>=1.0.1",
+    "pandas>=2.2.2",
+]
+
+[tool.uv]
+package = false
